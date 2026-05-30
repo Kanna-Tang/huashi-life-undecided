@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" role="img" aria-labelledby="title desc">
+  <title id="title">华狮大学闵行灵感斜俯视校园地图</title>
+  <desc id="desc">一张原创的斜俯视校园地图，参考闵行校区大草坪、河道、图书馆、教学楼和运动场的空间气质。</desc>
+  <defs>
+    <linearGradient id="lawn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9e9c9"/>
+      <stop offset=".48" stop-color="#b7d69b"/>
+      <stop offset="1" stop-color="#8fbf83"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9e8f0"/>
+      <stop offset=".55" stop-color="#7ebfd0"/>
+      <stop offset="1" stop-color="#4d93aa"/>
+    </linearGradient>
+    <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b56b57"/>
+      <stop offset="1" stop-color="#7e403b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7edf3"/>
+      <stop offset="1" stop-color="#78aebd"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#24302a" flood-opacity=".24"/>
+    </filter>
+    <g id="tree">
+      <circle cx="0" cy="0" r="14" fill="#638e5b"/>
+      <circle cx="-9" cy="5" r="11" fill="#79a765"/>
+      <circle cx="8" cy="7" r="10" fill="#527d50"/>
+      <rect x="-2" y="9" width="4" height="18" rx="2" fill="#7a5a36"/>
+    </g>
+    <g id="pinkTree">
+      <circle cx="0" cy="0" r="13" fill="#e6a6bb"/>
+      <circle cx="-8" cy="4" r="10" fill="#f0bacb"/>
+      <circle cx="8" cy="6" r="9" fill="#d98ba8"/>
+      <rect x="-2" y="9" width="4" height="16" rx="2" fill="#7a5a36"/>
+    </g>
+    <g id="building">
+      <polygon points="0,72 142,0 284,72 142,144" fill="#d9c68c"/>
+      <polygon points="0,72 142,144 142,218 0,145" fill="url(#brick)"/>
+      <polygon points="142,144 284,72 284,145 142,218" fill="#683b39"/>
+      <polygon points="52,79 142,35 231,79 142,124" fill="#f2df9b"/>
+    </g>
+  </defs>
+  <rect width="1400" height="880" fill="url(#lawn)"/>
+  <path d="M-70 250 C120 148 245 255 410 190 C600 116 735 132 900 242 C1058 347 1196 165 1470 216 L1470 352 C1240 302 1080 476 884 354 C736 262 625 270 452 350 C255 440 120 315 -70 422 Z" fill="url(#river)" opacity=".92"/>
+  <path d="M-20 470 C160 425 330 472 505 430 C690 386 790 365 945 430 C1110 498 1235 440 1425 402" fill="none" stroke="#e7f7f5" stroke-width="12" opacity=".62"/>
+  <path d="M-40 650 L1430 180" stroke="#eee6d7" stroke-width="84"/>
+  <path d="M-60 702 L1410 226" stroke="#c7bca4" stroke-width="6" opacity=".5"/>
+  <path d="M260 -30 L390 930" stroke="#f1eadb" stroke-width="78"/>
+  <path d="M710 -60 L585 940" stroke="#ece2cf" stroke-width="72"/>
+  <path d="M1048 -60 L938 930" stroke="#e7d7bd" stroke-width="60"/>
+  <path d="M-40 130 L1460 558" stroke="#eadfc9" stroke-width="56"/>
+  <path d="M-40 164 L1460 590" stroke="#c9bca3" stroke-width="5" opacity=".45"/>
+  <g opacity=".9">
+    <use href="#pinkTree" x="150" y="180"/><use href="#pinkTree" x="196" y="196"/><use href="#pinkTree" x="244" y="206"/>
+    <use href="#pinkTree" x="294" y="223"/><use href="#pinkTree" x="342" y="238"/><use href="#pinkTree" x="390" y="252"/>
+    <use href="#tree" x="1110" y="198"/><use href="#tree" x="1152" y="180"/><use href="#tree" x="1198" y="164"/>
+    <use href="#tree" x="980" y="566"/><use href="#tree" x="1032" y="548"/><use href="#tree" x="1084" y="532"/>
+    <use href="#tree" x="95" y="560"/><use href="#tree" x="145" y="545"/><use href="#tree" x="195" y="530"/>
+  </g>
+  <g filter="url(#shadow)">
+    <g transform="translate(165 112) scale(1.08)">
+      <use href="#building"/>
+      <rect x="38" y="128" width="22" height="42" fill="#f4d8b0" opacity=".85"/>
+      <rect x="82" y="151" width="20" height="38" fill="#f4d8b0" opacity=".75"/>
+      <rect x="184" y="134" width="22" height="42" fill="#f4d8b0" opacity=".75"/>
+    </g>
+    <g transform="translate(520 78) scale(1.25)">
+      <polygon points="0,96 190,0 390,96 196,196" fill="#d8c687"/>
+      <polygon points="0,96 196,196 196,288 0,190" fill="#8b4b44"/>
+      <polygon points="196,196 390,96 390,190 196,288" fill="#5f3e3f"/>
+      <polygon points="92,102 194,50 300,102 198,154" fill="url(#glass)"/>
+      <rect x="74" y="155" width="36" height="54" fill="#d7edf3" opacity=".82"/>
+      <rect x="134" y="185" width="36" height="54" fill="#d7edf3" opacity=".72"/>
+      <rect x="254" y="145" width="36" height="54" fill="#d7edf3" opacity=".72"/>
+    </g>
+    <g transform="translate(940 108) scale(.95)">
+      <use href="#building"/>
+      <rect x="42" y="126" width="34" height="72" fill="#496a72" opacity=".62"/>
+      <rect x="210" y="100" width="34" height="72" fill="#496a72" opacity=".62"/>
+    </g>
+    <g transform="translate(120 520) scale(1.02)">
+      <use href="#building"/>
+      <rect x="40" y="128" width="18" height="50" fill="#e5d8c4"/>
+      <rect x="72" y="144" width="18" height="50" fill="#e5d8c4"/>
+      <rect x="194" y="128" width="18" height="50" fill="#e5d8c4"/>
+    </g>
+    <g transform="translate(498 540) scale(1.08)">
+      <use href="#building"/>
+      <path d="M34 126 L120 168 L120 210 L34 166 Z" fill="#6c4a48" opacity=".85"/>
+      <path d="M164 158 L252 114 L252 160 L164 205 Z" fill="#426d8c" opacity=".8"/>
+    </g>
+    <g transform="translate(1034 548)">
+      <ellipse cx="150" cy="88" rx="170" ry="96" fill="#527e5b"/>
+      <ellipse cx="150" cy="88" rx="130" ry="66" fill="#86b875"/>
+      <path d="M40 90 C112 55 195 54 268 86" fill="none" stroke="#f6f3e8" stroke-width="10"/>
+      <path d="M56 132 C128 101 190 96 248 124" fill="none" stroke="#f6f3e8" stroke-width="9"/>
+      <rect x="132" y="40" width="36" height="96" fill="#ca8b5d" opacity=".72"/>
+    </g>
+  </g>
+  <g opacity=".82">
+    <rect x="795" y="382" width="176" height="82" rx="10" fill="#f4ead8" stroke="#bba98c" stroke-width="4"/>
+    <text x="883" y="432" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#6a5640">亲水平台</text>
+    <path d="M770 485 C830 520 915 520 995 482" fill="none" stroke="#f6ead0" stroke-width="16"/>
+  </g>
+</svg>

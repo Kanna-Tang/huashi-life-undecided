@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>人生未定：华狮大学</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="setup-screen" class="setup-screen">
+        <div class="brand-panel">
+          <div class="crest" aria-hidden="true">
+            <span>华</span>
+          </div>
+          <p class="eyebrow">Titan Kan Do presents</p>
+          <h1>人生未定：华狮大学</h1>
+          <p class="intro">
+            进入一张会长出机会的校园地图。AI 会根据你的专业、兴趣和选择，刷新只属于你的临时活动建筑。
+          </p>
+        </div>
+
+        <form id="profile-form" class="profile-card">
+          <h2>创建新生档案</h2>
+          <section class="avatar-builder" aria-label="Q版形象设置">
+            <div id="avatar-preview" class="avatar-preview">
+              <img id="avatar-base-image" class="avatar-base-image" src="assets/avatar-base.png" alt="Q版大学新生形象" />
+              <span class="avatar-tone-overlay"></span>
+              <span class="avatar-preview-glasses"></span>
+              <span class="avatar-preview-earring left"></span>
+              <span class="avatar-preview-earring right"></span>
+              <span class="avatar-preview-necklace"></span>
+              <span id="avatar-summary" class="avatar-summary">选择外观后会保存到档案</span>
+            </div>
+            <div class="avatar-controls">
+              <span>Q版形象</span>
+              <div class="control-group-title">发型与发色</div>
+              <div class="mini-control-grid four-cols">
+                <label>
+                  发型
+                  <select name="avatarHairStyle" id="avatar-hair-style" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="bob">短发</option>
+                    <option value="wave">卷发</option>
+                    <option value="long">长发</option>
+                    <option value="bun">丸子头</option>
+                    <option value="cap">帽子</option>
+                    <option value="tuft">翘毛</option>
+                  </select>
+                </label>
+                <label>
+                  发色
+                  <select name="avatarHairColor" id="avatar-hair-color" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="black">黑茶</option>
+                    <option value="brown">深棕</option>
+                    <option value="ash">亚麻</option>
+                    <option value="pink">粉棕</option>
+                    <option value="blueblack">蓝黑</option>
+                    <option value="silver">银灰</option>
+                  </select>
+                </label>
+                <label>
+                  挑染
+                  <select name="avatarHighlightStyle" id="avatar-highlight-style" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="none">无</option>
+                    <option value="front">前额挑染</option>
+                    <option value="tips">发尾挑染</option>
+                    <option value="side">双侧挑染</option>
+                  </select>
+                </label>
+                <label>
+                  挑染色
+                  <select name="avatarHighlightColor" id="avatar-highlight-color" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="cream">奶金</option>
+                    <option value="rose">樱粉</option>
+                    <option value="aqua">湖蓝</option>
+                    <option value="mint">薄荷绿</option>
+                    <option value="violet">紫灰</option>
+                  </select>
+                </label>
+              </div>
+              <div class="control-group-title">五官与配饰</div>
+              <div class="mini-control-grid three-cols">
+                <label>
+                  眼镜
+                  <select name="avatarGlasses" id="avatar-glasses" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="none">无</option>
+                    <option value="round">圆框</option>
+                    <option value="square">方框</option>
+                    <option value="thin">细框</option>
+                  </select>
+                </label>
+                <label>
+                  耳饰
+                  <select name="avatarEarring" id="avatar-earring" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="none">无</option>
+                    <option value="stud">耳钉</option>
+                    <option value="hoop">耳环</option>
+                  </select>
+                </label>
+                <label>
+                  项链
+                  <select name="avatarNecklace" id="avatar-necklace" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="none">无</option>
+                    <option value="chain">细链</option>
+                    <option value="star">星星吊坠</option>
+                  </select>
+                </label>
+              </div>
+              <div class="control-group-title">衣服与领口</div>
+              <div class="mini-control-grid two-cols">
+                <label>
+                  领口
+                  <select name="avatarCollar" id="avatar-collar" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="round">圆领</option>
+                    <option value="v">V领</option>
+                    <option value="camisole">吊带</option>
+                    <option value="henley">亨利领</option>
+                    <option value="shirt">衬衫领</option>
+                  </select>
+                </label>
+                <label>
+                  衣服颜色
+                  <select name="avatarOutfitColor" id="avatar-outfit-color" required>
+                    <option value="" disabled selected>请选择</option>
+                    <option value="red">枫红</option>
+                    <option value="blue">湖蓝</option>
+                    <option value="green">草绿</option>
+                    <option value="gold">杏黄</option>
+                    <option value="mono">黑白</option>
+                    <option value="lavender">薰衣草紫</option>
+                  </select>
+                </label>
+              </div>
+              <div class="avatar-ai-row">
+                <button id="generate-avatar-button" class="ghost-btn compact" type="button">AI 生成形象</button>
+                <span id="avatar-ai-status">选择完整外观后可生成角色图</span>
+              </div>
+            </div>
+          </section>
+          <div class="form-grid two-cols">
+            <label>
+              昵称
+              <input name="name" placeholder="请输入昵称" maxlength="12" required />
+            </label>
+            <label>
+              专业
+              <input name="major" placeholder="比如：化学、金融、计算机" maxlength="18" required />
+            </label>
+          </div>
+          <div class="form-grid two-cols">
+            <label>
+              性别
+              <select name="gender" required>
+                <option value="" disabled selected>请选择</option>
+                <option>女生</option>
+                <option>男生</option>
+                <option>非二元/其他</option>
+                <option>不想填写</option>
+              </select>
+            </label>
+            <label>
+              星座
+              <select name="zodiac" required>
+                <option value="" disabled selected>请选择</option>
+                <option>白羊座</option>
+                <option>金牛座</option>
+                <option>双子座</option>
+                <option>巨蟹座</option>
+                <option>狮子座</option>
+                <option>处女座</option>
+                <option>天秤座</option>
+                <option>天蝎座</option>
+                <option>射手座</option>
+                <option>摩羯座</option>
+                <option>水瓶座</option>
+                <option>双鱼座</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            MBTI / 人格倾向
+            <select name="personality" required>
+              <option value="" disabled selected>请选择</option>
+              <option>ENTP 辩论家</option>
+              <option>ENFP 竞选者</option>
+              <option>ENTJ 指挥官</option>
+              <option>ENFJ 主人公</option>
+              <option>INTP 逻辑学家</option>
+              <option>INTJ 建筑师</option>
+              <option>INFP 调停者</option>
+              <option>INFJ 提倡者</option>
+              <option>ESTP 企业家</option>
+              <option>ESTJ 总经理</option>
+              <option>ESFP 表演者</option>
+              <option>ESFJ 执政官</option>
+              <option>ISTP 鉴赏家</option>
+              <option>ISTJ 物流师</option>
+              <option>ISFP 探险家</option>
+              <option>ISFJ 守卫者</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>兴趣标签</legend>
+            <div class="chip-grid" id="interest-grid"></div>
+            <div class="custom-tag-row">
+              <input id="custom-interest" type="text" placeholder="自填兴趣，比如：摄影、跳舞、做饭" maxlength="18" />
+              <button id="add-interest" class="ghost-btn compact" type="button">添加兴趣</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>未来职业方向</legend>
+            <div class="chip-grid" id="career-grid"></div>
+            <div class="custom-tag-row">
+              <input id="custom-career" type="text" placeholder="自填方向，比如：游戏策划、药企、咨询" maxlength="18" />
+              <button id="add-career" class="ghost-btn compact" type="button">添加方向</button>
+            </div>
+          </fieldset>
+          <label>
+            现实目标
+            <textarea id="goal-input" name="goal" maxlength="150">想试试产品设计，也想看看能不能进腾讯</textarea>
+            <span id="goal-counter" class="char-counter">0 / 150</span>
+          </label>
+          <button class="primary-btn" type="submit">
+            <span class="btn-icon play-icon" aria-hidden="true"></span>
+            入学
+          </button>
+        </form>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">华狮大学 · 新生探索季</p>
+            <h2 id="term-title">大一上 · 前半学期</h2>
+          </div>
+          <div class="topbar-actions">
+            <button id="tutor-button" class="ghost-btn" type="button">
+              <span class="btn-icon chat-icon" aria-hidden="true"></span>
+              Tutor
+            </button>
+            <button id="restart-button" class="ghost-btn" type="button">
+              <span class="btn-icon reset-icon" aria-hidden="true"></span>
+              重开
+            </button>
+          </div>
+        </header>
+
+        <div class="layout">
+          <aside class="side-panel">
+            <section class="panel-section">
+              <h3>新生状态</h3>
+              <div class="student-profile-card">
+                <div class="profile-avatar-frame">
+                  <img id="profile-avatar-image" src="assets/avatar-base.png" alt="当前Q版形象" />
+                </div>
+                <div id="profile-summary" class="profile-summary"></div>
+              </div>
+              <div class="profile-avatar-actions">
+                <span id="profile-avatar-status">形象会跟随你的捏人选择生成</span>
+                <button id="regenerate-profile-avatar" class="ghost-btn compact" type="button">重生成形象</button>
+              </div>
+              <div id="stats-list" class="stats-list"></div>
+            </section>
+
+            <section class="panel-section">
+              <h3>常规行动</h3>
+              <div id="regular-actions" class="action-list"></div>
+            </section>
+
+            <section class="panel-section">
+              <h3>本阶段日志</h3>
+              <div id="log-list" class="log-list"></div>
+            </section>
+          </aside>
+
+          <section class="map-stage" aria-label="华狮大学地图">
+            <div class="map-toolbar">
+              <div>
+                <strong id="spawn-summary">AI 正在观察你的选择</strong>
+                <span>临时建筑会在阶段结束后过期。</span>
+              </div>
+              <button id="advance-button" class="primary-btn compact" type="button">
+                <span class="btn-icon next-icon" aria-hidden="true"></span>
+                进入下一阶段
+              </button>
+            </div>
+            <div class="campus-map">
+              <img src="assets/campus-map.svg" alt="华狮大学斜俯视校园地图" />
+              <div id="fixed-locations" class="fixed-locations"></div>
+              <div id="event-layer" class="event-layer"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <dialog id="event-modal" class="modal"></dialog>
+      <dialog id="tutor-modal" class="modal"></dialog>
+      <dialog id="report-modal" class="modal report-modal"></dialog>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
