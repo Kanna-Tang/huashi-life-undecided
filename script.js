@@ -14,6 +14,29 @@ const CAREER_DIRECTIONS = [
   "教师/教育", "公务/公共服务", "心理咨询", "国际组织", "留学申请", "自由职业"
 ];
 
+const PRESET_AVATARS = [
+  {
+    name: "短发校园款",
+    src: "assets/avatar-base.png",
+    match: { hairStyle: ["bob", "tuft"], hairColor: ["black", "brown"], highlightStyle: ["none"], glasses: ["none"], outfitColor: ["red", "mono"] }
+  },
+  {
+    name: "亚麻挑染款",
+    src: "assets/presets/avatar-preset-ash-pink.png",
+    match: { hairStyle: ["wave", "bob"], hairColor: ["ash", "brown"], highlightColor: ["rose", "cream"], glasses: ["round"], earring: ["stud"], outfitColor: ["green", "red"] }
+  },
+  {
+    name: "蓝黑长发款",
+    src: "assets/presets/avatar-preset-blueblack.png",
+    match: { hairStyle: ["long"], hairColor: ["blueblack", "silver"], highlightColor: ["aqua", "violet"], glasses: ["thin", "round"], necklace: ["star"], outfitColor: ["blue"] }
+  },
+  {
+    name: "粉棕丸子款",
+    src: "assets/presets/avatar-preset-pink-bun.png",
+    match: { hairStyle: ["bun"], hairColor: ["pink", "ash"], glasses: ["none"], earring: ["hoop"], collar: ["henley", "round"], outfitColor: ["lavender", "gold"] }
+  }
+];
+
 const TERMS = [
   "大一上 · 前半学期", "大一上 · 后半学期", "大一下 · 前半学期", "大一下 · 后半学期",
   "大二上 · 前半学期", "大二上 · 后半学期", "大二下 · 前半学期", "大二下 · 后半学期",
@@ -123,6 +146,7 @@ let currentAvatarImage = "assets/avatar-base.png";
 let avatarGenerationTimer = null;
 let avatarGenerationRequest = 0;
 let lastAvatarSignature = "";
+let remoteAvatarDisabledReason = "";
 
 const setupScreen = document.getElementById("setup-screen");
 const gameScreen = document.getElementById("game-screen");
@@ -311,6 +335,10 @@ async function requestAvatarGeneration({ force = false, source = "setup" } = {})
     setAvatarStatus("还缺少外观选项，先选完整再生成");
     return;
   }
+  if (remoteAvatarDisabledReason) {
+    useFallbackAvatar(avatar, remoteAvatarDisabledReason);
+    return;
+  }
   const profile = state.profile || partialProfileFromForm();
   const signature = JSON.stringify({ avatar, profile: { gender: profile.gender, personality: profile.personality, zodiac: profile.zodiac } });
   if (!force && signature === lastAvatarSignature) return;
@@ -329,7 +357,7 @@ async function requestAvatarGeneration({ force = false, source = "setup" } = {})
       const message = data.error === "missing_api_key"
         ? "未配置 OPENAI_API_KEY，已保留本地默认图。"
         : (data.message || "AI 生成暂时失败，已保留当前形象。");
-      throw new Error(message);
+      throw Object.assign(new Error(message), { remoteFailed: true });
     }
     if (requestId !== avatarGenerationRequest) return;
     if (data.imageUrl) {
@@ -341,10 +369,30 @@ async function requestAvatarGeneration({ force = false, source = "setup" } = {})
     const message = error.message === "Failed to fetch"
       ? "没有连到头像生成服务，请从 http://127.0.0.1:4173/ 打开网站。"
       : (error.message || "AI 生成暂时不可用，已保留当前形象。");
-    setAvatarStatus(message);
+    if (error.remoteFailed || /Billing|limit|quota|API Key|OPENAI_API_KEY|生成暂时失败/i.test(message)) {
+      remoteAvatarDisabledReason = "AI 额度或接口暂时不可用";
+      useFallbackAvatar(avatar, remoteAvatarDisabledReason);
+    } else {
+      setAvatarStatus(message);
+    }
   } finally {
     if (requestId === avatarGenerationRequest) setAvatarBusy(false);
   }
+}
+
+function pickFallbackAvatar(avatar) {
+  const scorePreset = (preset) => Object.entries(preset.match).reduce((score, [key, values]) => (
+    score + (values.includes(avatar[key]) ? 1 : 0)
+  ), 0);
+  return PRESET_AVATARS
+    .map((preset) => ({ ...preset, score: scorePreset(preset) }))
+    .sort((a, b) => b.score - a.score)[0] || PRESET_AVATARS[0];
+}
+
+function useFallbackAvatar(avatar, reason) {
+  const preset = pickFallbackAvatar(avatar);
+  setAvatarImage(preset.src);
+  setAvatarStatus(`${reason}，已切换为本地预设「${preset.name}」。`);
 }
 
 function setAvatarImage(src) {
