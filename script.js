@@ -45,23 +45,40 @@ const TERMS = [
 ];
 
 const FIXED_LOCATIONS = [
-  { name: "宿舍", x: 20, y: 68 },
-  { name: "图书馆", x: 49, y: 20 },
-  { name: "教学楼", x: 24, y: 31 },
-  { name: "实验楼", x: 52, y: 67 },
-  { name: "操场", x: 83, y: 70 },
-  { name: "食堂", x: 72, y: 28 },
-  { name: "社团中心", x: 78, y: 46 },
-  { name: "校外街区", x: 15, y: 49 }
+  { name: "孟宪承书院寝楼", shortName: "书院寝楼", x: 20, y: 68, actionId: "rest", desc: "回寝室补觉、洗衣服，顺便躲开半天消息。" },
+  { name: "樱桃河图书馆", shortName: "图书馆", x: 49, y: 20, actionId: "study", desc: "刷题、查资料，或者假装自己很会规划人生。" },
+  { name: "第一教学楼", shortName: "一教", x: 24, y: 31, actionId: "study", desc: "认真上课，补专业基础，顺便观察谁又坐了固定座位。" },
+  { name: "实验教学中心", shortName: "实验中心", x: 52, y: 67, actionId: "lab", desc: "做实验、问师兄师姐，也可能把专业问题讲成产品问题。" },
+  { name: "共青田径场", shortName: "田径场", x: 83, y: 70, actionId: "fitness", desc: "夜跑、拉伸、健身，把压力先从身体里放出来。" },
+  { name: "夏雨厅食堂", shortName: "夏雨厅", x: 72, y: 28, actionId: "meal", desc: "吃饭、偶遇、听八卦。食堂永远是信息集散地。" },
+  { name: "大夏活动中心", shortName: "活动中心", x: 78, y: 46, actionId: "social", desc: "社团招新、排练、开会，大学里的支线剧情高发区。" },
+  { name: "东川路口袋街", shortName: "口袋街", x: 15, y: 49, actionId: "practice", desc: "咖啡店、打印店、兼职和校外项目都在这里冒头。" }
 ];
 
 const REGULAR_ACTIONS = [
-  { id: "study", title: "认真学习", desc: "补上专业基础。", cost: 1, effects: { study: 8, pressure: 5, happiness: -1 } },
-  { id: "rest", title: "好好休息", desc: "把状态拉回来。", cost: 1, effects: { energy: 1, pressure: -9, happiness: 5 } },
-  { id: "social", title: "见朋友", desc: "去吃饭、散步、随便聊聊。", cost: 1, effects: { social: 7, happiness: 4, pressure: -3 } },
-  { id: "practice", title: "投递/实践", desc: "做项目、写简历、找机会。", cost: 1, effects: { practice: 8, wealth: 2, pressure: 4 } },
+  { id: "study", title: "认真学习", desc: "去一教或图书馆补上专业基础。", cost: 1, effects: { study: 9, pressure: 4, happiness: -1 } },
+  { id: "rest", title: "好好休息", desc: "回书院寝楼把状态拉回来。", cost: 1, effects: { energy: 1, pressure: -10, happiness: 5 } },
+  { id: "social", title: "见朋友", desc: "去活动中心、食堂或河边随便聊聊。", cost: 1, effects: { social: 7, happiness: 4, pressure: -3 } },
+  { id: "practice", title: "投递/实践", desc: "做项目、写简历、找校外机会。", cost: 1, effects: { practice: 8, wealth: 2, pressure: 4 } },
+  { id: "lab", title: "泡实验中心", desc: "补实验、问方向，积累一点硬核经历。", cost: 1, effects: { study: 6, practice: 5, pressure: 5 } },
+  { id: "fitness", title: "操场健身", desc: "夜跑或力量训练，压力会降，但会累。", cost: 1, effects: { pressure: -8, happiness: 4, social: 2, energy: -1 } },
+  { id: "meal", title: "食堂补给", desc: "认真吃饭，也认真听身边的校园情报。", cost: 1, effects: { happiness: 5, pressure: -4, social: 3, wealth: -1 } },
   { id: "create", title: "练一个技能", desc: "自填技能，AI 会评估现实风险。", cost: 1, effects: { creativity: 8, happiness: 2, pressure: 2 } }
 ];
+
+const STAT_LABELS = {
+  study: "学业",
+  practice: "实践",
+  social: "社交",
+  creativity: "创造",
+  wealth: "财富",
+  happiness: "幸福感",
+  romance: "心动",
+  boundary: "边界感",
+  pressure: "压力"
+};
+
+const EFFECT_KEYS = Object.keys(STAT_LABELS);
 
 const EVENT_POOL = [
   event("library-crush", "图书馆借书偶遇", "图书馆", ["阅读", "心理学", "科研", "恋爱"], "normal", { social: 5, happiness: 6, romance: 8, pressure: 2 }, "你伸手去拿同一本书，旁边的人先笑了一下，说这本好像总是在等人错过。", ["把书让给对方", "提议一起看目录", "记下对方推荐的书"]),
@@ -419,8 +436,14 @@ function updateGoalCounter() {
 
 function renderFixedLocations() {
   fixedLocations.innerHTML = FIXED_LOCATIONS.map((loc) => `
-    <div class="fixed-location" style="left:${loc.x}%;top:${loc.y}%">${loc.name}</div>
+    <button class="fixed-location location-${loc.actionId}" type="button" data-action="${loc.actionId}" style="left:${loc.x}%;top:${loc.y}%" ${regularActionDisabled(loc.actionId) ? "disabled" : ""} aria-label="${loc.name}：${loc.desc}">
+      <span>${loc.shortName || loc.name}</span>
+      <small>${fixedLocationActionLabel(loc.actionId)}</small>
+    </button>
   `).join("");
+  fixedLocations.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("click", () => applyRegularAction(button.dataset.action, { source: "map" }));
+  });
 }
 
 function startGame(event) {
@@ -479,6 +502,7 @@ function render() {
     <div>目标：${state.profile.goal}</div>
   `;
   renderStats();
+  renderFixedLocations();
   renderActions();
   renderEvents();
   renderLog();
@@ -512,7 +536,7 @@ function renderStats() {
 
 function renderActions() {
   regularActions.innerHTML = REGULAR_ACTIONS.map((action) => `
-    <button class="action-btn" type="button" data-action="${action.id}" ${state.regularActionsUsed.length >= 2 || state.regularActionsUsed.includes(action.id) || state.energy < action.cost ? "disabled" : ""}>
+    <button class="action-btn" type="button" data-action="${action.id}" ${regularActionDisabled(action.id) ? "disabled" : ""}>
       <strong>${action.title}</strong>
       <span>${action.desc} 消耗 ${action.cost} 精力 · 本阶段最多 2 项</span>
     </button>
@@ -520,6 +544,11 @@ function renderActions() {
   regularActions.querySelectorAll("button").forEach((button) => {
     button.addEventListener("click", () => applyRegularAction(button.dataset.action));
   });
+}
+
+function regularActionDisabled(actionId) {
+  const action = REGULAR_ACTIONS.find((item) => item.id === actionId);
+  return !action || state.regularActionsUsed.length >= 2 || state.regularActionsUsed.includes(action.id) || state.energy < action.cost;
 }
 
 function renderEvents() {
@@ -549,6 +578,11 @@ function renderEvents() {
   });
 }
 
+function fixedLocationActionLabel(actionId) {
+  const action = REGULAR_ACTIONS.find((item) => item.id === actionId);
+  return action ? action.title : "进入";
+}
+
 function eventVisual(item) {
   if (/偶遇|夜宵|二人桌|冷淡期/.test(item.title)) return "date";
   if (/歌手|音乐|合唱|开放麦|舞台|小剧场/.test(item.title)) return "stage";
@@ -565,7 +599,7 @@ function renderLog() {
   logList.innerHTML = recent.map((item) => `<div class="log-entry">${item}</div>`).join("");
 }
 
-function applyRegularAction(actionId) {
+function applyRegularAction(actionId, options = {}) {
   const action = REGULAR_ACTIONS.find((item) => item.id === actionId);
   if (!action || state.regularActionsUsed.length >= 2 || state.regularActionsUsed.includes(action.id) || state.energy < action.cost) return;
   if (action.id === "create") {
@@ -575,7 +609,8 @@ function applyRegularAction(actionId) {
   state.energy -= action.cost;
   applyEffects(action.effects);
   state.regularActionsUsed.push(action.id);
-  state.objectiveLog.push(`${TERMS[state.termIndex]}：选择常规行动「${action.title}」。`);
+  const location = options.source === "map" ? FIXED_LOCATIONS.find((loc) => loc.actionId === action.id) : null;
+  state.objectiveLog.push(`${TERMS[state.termIndex]}：${location ? `在「${location.name}」` : ""}选择常规行动「${action.title}」。`);
   render();
 }
 
@@ -584,57 +619,143 @@ function openSkillModal(action) {
     <form method="dialog" class="modal-body" id="skill-form">
       <div class="modal-kicker">自定义技能</div>
       <h2>这阶段想练什么？</h2>
-      <p>它可以很正经，也可以很生活。系统会按现实可能性给出温和判断，比如熬夜、逃课、危险场所会带来压力或风险。</p>
+      <p>它可以很正经，也可以很生活。AI 会结合你的专业、方向、压力和最近日志分析现实影响；接口不可用时会使用本地动态判断。</p>
       <label>
         技能名称
         <input name="skill" maxlength="18" placeholder="比如：做饭、蹦迪、剪视频、调酒" />
       </label>
+      <div class="ai-inline-status" id="skill-ai-status">等待输入技能</div>
       <div class="modal-actions">
         <button class="ghost-btn" value="cancel">先不练</button>
-        <button class="primary-btn" type="submit">确认练习</button>
+        <button class="primary-btn" type="submit" id="skill-submit">确认练习</button>
       </div>
     </form>
   `;
   tutorModal.showModal();
-  tutorModal.querySelector("#skill-form").addEventListener("submit", (event) => {
+  tutorModal.querySelector("#skill-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = new FormData(event.target);
     const skill = (form.get("skill") || "未命名技能").toString().trim().slice(0, 18) || "未命名技能";
-    const assessment = assessSkill(skill);
+    const submit = tutorModal.querySelector("#skill-submit");
+    const status = tutorModal.querySelector("#skill-ai-status");
+    submit.disabled = true;
+    status.textContent = "AI Tutor 正在分析这个技能对你当前路线的影响...";
+    const assessment = await analyzeSkill(skill, action);
     state.energy -= action.cost;
     applyEffects(combineEffects(action.effects, assessment.effects));
     state.regularActionsUsed.push(action.id);
     if (!state.profile.interests.includes(skill)) state.profile.interests.push(skill);
-    if (assessment.risky) {
+    (assessment.tags || []).forEach((tag) => {
+      if (tag && !state.routeTags.includes(tag)) state.routeTags.push(tag);
+    });
+    if (assessment.riskLevel === "danger" || assessment.risky) {
       state.crisisFlags += 1;
       if (!state.routeTags.includes("风险选择")) state.routeTags.push("风险选择");
     }
-    state.objectiveLog.push(`${TERMS[state.termIndex]}：练习技能「${skill}」。${assessment.note}`);
+    state.objectiveLog.push(`${TERMS[state.termIndex]}：练习技能「${skill}」。${assessment.note} 影响：${effectSummary(assessment.effects)}。`);
     tutorModal.close();
     render();
   });
 }
 
-function assessSkill(skill) {
-  const risky = /逃课|熬夜|蹦迪|酒|酒吧|通宵|赌博|飙车|危险|借贷|网贷|打架/.test(skill);
-  if (risky) {
-    return {
-      risky: true,
-      effects: { pressure: 10, study: -6, happiness: 2 },
-      note: "AI 现实评估：这可能带来短暂快乐，但也会增加学业、健康或人身安全风险。"
-    };
+async function analyzeSkill(skill, action) {
+  const local = localSkillAssessment(skill, action);
+  if (location.protocol === "file:") return local;
+  try {
+    const response = await fetch("/api/analyze-skill", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        skill,
+        action,
+        profile: state.profile,
+        stats: state.stats,
+        objectiveLog: state.objectiveLog
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "AI analysis unavailable");
+    return normalizeSkillAssessment(data, local);
+  } catch {
+    return local;
   }
-  if (/做饭|运动|跑步|阅读|摄影|跳舞|剪辑|编程|写作|画画|乐器|唱歌/.test(skill)) {
-    return {
-      risky: false,
-      effects: { happiness: 3, pressure: -2 },
-      note: "AI 现实评估：这是相对健康的兴趣积累，可能慢慢长成一条隐藏路线。"
-    };
-  }
+}
+
+function normalizeSkillAssessment(data, fallback) {
+  const riskLevel = ["safe", "caution", "danger"].includes(data.riskLevel) ? data.riskLevel : fallback.riskLevel;
   return {
-    risky: false,
-    effects: { pressure: 1 },
-    note: "AI 现实评估：它会被记录为你的个人兴趣，后续可能影响地图刷新。"
+    note: (data.note || fallback.note).slice(0, 140),
+    riskLevel,
+    risky: riskLevel === "danger",
+    tags: Array.isArray(data.tags) ? data.tags.slice(0, 4) : fallback.tags,
+    effects: normalizeEffects(data.effects, fallback.effects)
+  };
+}
+
+function normalizeEffects(effects, fallback = {}) {
+  const normalized = {};
+  EFFECT_KEYS.forEach((key) => {
+    const value = Number(effects?.[key]);
+    if (Number.isFinite(value) && value !== 0) normalized[key] = clamp(Math.round(value), -12, 14);
+  });
+  return Object.keys(normalized).length ? normalized : fallback;
+}
+
+function localSkillAssessment(skill, action) {
+  const text = `${skill} ${state.profile.major} ${state.profile.goal} ${state.profile.interests.join(" ")} ${state.profile.careers.join(" ")}`;
+  const isDanger = /赌博|飙车|打架|网贷|借贷|危险|违法|毒|药物滥用|酒驾/.test(text);
+  const isCaution = /逃课|熬夜|通宵|蹦迪|酒吧|喝酒|夜店|旷课|摆烂/.test(text);
+  const isAcademic = /编程|数据|英语|语言|阅读|写作|论文|建模|会计|金融|财报|审计|投资|科研|实验|化学|数学/.test(text);
+  const isCreative = /唱歌|跳舞|摄影|剪辑|视频|画画|设计|穿搭|播客|音乐|写歌|做饭|烘焙/.test(text);
+  const isSocial = /演讲|辩论|社交|主持|采访|谈判|恋爱|沟通|社团/.test(text);
+  const isCareer = /产品|互联网|腾讯|实习|求职|简历|商业|创业|用户|运营|市场/.test(text);
+  const tags = [];
+  let effects = {};
+  let note = "";
+  let riskLevel = "safe";
+
+  if (isDanger) {
+    riskLevel = "danger";
+    tags.push("风险选择");
+    effects = combineEffects(effects, { pressure: 12, study: -8, wealth: -6, happiness: -2, boundary: -4 });
+    note = `AI 现实评估：${skill} 对当前路线不是普通兴趣，而是可能带来安全、金钱或处分风险的选择。系统会记录风险，同时建议你把需求转译成更安全的替代行动。`;
+  } else if (isCaution) {
+    riskLevel = "caution";
+    tags.push("边界练习");
+    effects = combineEffects(effects, { pressure: 7, study: -4, happiness: 3, social: 2, boundary: -2 });
+    note = `AI 现实评估：${skill} 可能带来短暂兴奋和社交连接，但会消耗作息、学业和安全边界。它不是不能出现，而是需要频率、同伴和回寝时间。`;
+  } else {
+    if (isAcademic) {
+      tags.push(/会计|金融|财报|审计|投资/.test(text) ? "金融" : /化学|实验|科研/.test(text) ? "科研" : "学习");
+      effects = combineEffects(effects, { study: 6, practice: 3, pressure: 2 });
+    }
+    if (isCreative) {
+      tags.push("内容创作");
+      effects = combineEffects(effects, { creativity: 6, happiness: 4, pressure: -1 });
+    }
+    if (isSocial) {
+      tags.push("社交");
+      effects = combineEffects(effects, { social: 6, boundary: 2, pressure: -1 });
+    }
+    if (isCareer) {
+      tags.push("实践");
+      effects = combineEffects(effects, { practice: 7, social: 2, pressure: 3 });
+    }
+    if (!tags.length) {
+      tags.push("个人兴趣");
+      effects = combineEffects(effects, { happiness: 3, creativity: 2, pressure: 1 });
+    }
+    const majorHook = routePhraseForMajor(state.profile.major);
+    const directionHook = strongestDirection().label;
+    note = `AI 现实评估：${skill} 会被记录成你的个人路线线索。结合${majorHook}和${directionHook}，它更像是在给未来地图增加一个小入口，而不是单纯加数值。`;
+  }
+
+  return {
+    risky: riskLevel === "danger",
+    riskLevel,
+    tags: [...new Set(tags)].slice(0, 4),
+    effects,
+    note
   };
 }
 
@@ -699,19 +820,22 @@ function personalizeEvent(item) {
 function openEvent(instanceId) {
   const item = state.spawnedEvents.find((eventItem) => eventItem.instanceId === instanceId);
   if (!item) return;
+  const npc = eventNpc(item);
   eventModal.innerHTML = `
     <form method="dialog" class="modal-body">
       <div class="modal-kicker">${item.location} · ${rarityLabel(item.rarity)}</div>
       <h2>${item.title}</h2>
       <p>${item.description}</p>
-      <div class="dialogue">活动负责人：你可以只是看看，也可以把今天当成另一条路线的入口。问题是，你愿意花掉这点精力吗？</div>
+      <div class="dialogue">${npc.role}：${npc.line}</div>
       <div class="choice-grid">
-        ${item.choices.map((choice, index) => `
+        ${item.choices.map((choice, index) => {
+          const effects = choiceEffects(item, index);
+          return `
           <button class="choice-btn" type="button" data-choice="${index}">
             <strong>${choice}</strong>
-            <span>消耗 1 精力 · ${effectSummary(item.effects)}</span>
+            <span>消耗 1 精力 · ${effectSummary(effects)}</span>
           </button>
-        `).join("")}
+        `}).join("")}
       </div>
       <div class="modal-actions">
         <button class="ghost-btn" value="cancel">先离开</button>
@@ -726,16 +850,82 @@ function openEvent(instanceId) {
 
 function chooseEvent(item, choiceIndex) {
   if (state.energy <= 0) return;
+  const effects = choiceEffects(item, choiceIndex);
   state.energy -= 1;
-  applyEffects(item.effects);
+  applyEffects(effects);
   item.tags.forEach((tag) => {
     if (!state.routeTags.includes(tag)) state.routeTags.push(tag);
   });
   state.handledThisTerm.add(item.instanceId);
   const choice = item.choices[choiceIndex];
-  state.objectiveLog.push(`${TERMS[state.termIndex]}：在「${item.title}」选择了「${choice}」。`);
+  state.objectiveLog.push(`${TERMS[state.termIndex]}：在「${item.title}」选择了「${choice}」，${effectSummary(effects)}。`);
   eventModal.close();
   render();
+}
+
+function choiceEffects(item, index) {
+  const variants = [
+    { pressure: 3, practice: 3, social: -1 },
+    { social: 4, happiness: 2, pressure: -1, practice: -2 },
+    { creativity: 4, study: 2, pressure: -2, wealth: 1, practice: -1 }
+  ];
+  const effects = combineEffects(item.effects, variants[index] || {});
+  if (item.tags.includes("恋爱")) {
+    return combineEffects(effects, index === 0 ? { romance: 3, boundary: -1 } : index === 1 ? { boundary: 4, romance: 1 } : { happiness: 2, romance: -1 });
+  }
+  if (item.tags.includes("科研") || item.tags.includes("化学")) {
+    return combineEffects(effects, index === 0 ? { study: 3, pressure: 2 } : index === 1 ? { social: 3, pressure: -1 } : { creativity: 3, practice: 2 });
+  }
+  if (item.tags.includes("唱歌") || item.tags.includes("内容创作")) {
+    return combineEffects(effects, index === 0 ? { creativity: 3, pressure: 2 } : index === 1 ? { social: 3, happiness: 2 } : { practice: 2, wealth: 1 });
+  }
+  if (item.tags.includes("互联网") || item.tags.includes("产品设计")) {
+    return combineEffects(effects, index === 0 ? { practice: 4, pressure: 2 } : index === 1 ? { social: 4 } : { study: 2, creativity: 2 });
+  }
+  return effects;
+}
+
+function eventNpc(item) {
+  const personality = state.profile?.personality || "";
+  const pressure = state.stats.pressure || 0;
+  if (item.tags.includes("恋爱")) {
+    return {
+      role: "同班同学",
+      line: pressure > 60
+        ? "你今天看起来像把脑子开了太多标签页。要不要先别急着定义关系，先把话说清楚？"
+        : "你每次说“随便看看”的时候，眼睛都比嘴诚实一点。"
+    };
+  }
+  if (item.tags.includes("科研") || item.tags.includes("化学")) {
+    return {
+      role: "实验室学姐",
+      line: /ENTP|ENFP|ESTP/.test(personality)
+        ? "你很会提出离谱问题，这在实验室不一定是坏事，前提是你愿意把它写进记录本。"
+        : "别怕问基础问题，真正危险的是装懂然后把试剂瓶拿反。"
+    };
+  }
+  if (item.tags.includes("互联网") || item.tags.includes("产品设计")) {
+    return {
+      role: "产品学长",
+      line: "别一上来就说改变世界，先告诉我：谁会在今晚十二点还需要这个功能？"
+    };
+  }
+  if (item.tags.includes("唱歌") || item.tags.includes("内容创作")) {
+    return {
+      role: "社团学姐",
+      line: "你可以不上台，但别骗自己说只是路过。你的脚已经在节拍上了。"
+    };
+  }
+  if (item.location === "食堂") {
+    return {
+      role: "拼桌同学",
+      line: "这件事听起来像菜单上的隐藏款：不一定适合所有人，但你不试就永远不知道。"
+    };
+  }
+  return {
+    role: item.rarity === "hidden" ? "神秘学长" : "活动负责人",
+    line: "你可以只是看看，也可以把今天当成另一条路线的入口。问题是，你愿意花掉这点精力吗？"
+  };
 }
 
 function advanceTerm() {
@@ -817,38 +1007,45 @@ function openTutor(auto = false) {
   });
 }
 
-function openReport() {
-  const top = topStats();
-  const routeTitle = buildRouteTitle(top);
-  const objective = summarizeObjective(top);
-  const subjective = summarizeSubjective();
+async function openReport() {
+  reportModal.innerHTML = `
+    <form method="dialog" class="modal-body">
+      <div class="modal-kicker">华狮大学毕业档案</div>
+      <div class="report-card report-loading">
+        <h2 class="route-title">AI Tutor 正在整理你的四年</h2>
+        <p>系统正在对比客观日志、你的 Tutor 复盘、专业背景和路线标签。接口不可用时会自动使用本地动态分析。</p>
+      </div>
+    </form>
+  `;
+  reportModal.showModal();
+
+  const report = await generateGraduationReport();
   reportModal.innerHTML = `
     <form method="dialog" class="modal-body">
       <div class="modal-kicker">华狮大学毕业档案</div>
       <div class="report-card">
-        <h2 class="route-title">${routeTitle}</h2>
-        <p>${state.profile.name} 的四年没有被归类成成功或失败。它更像一条从 ${state.profile.major} 出发，又不断向外试探的路线。</p>
+        <h2 class="route-title">${escapeHtml(report.routeTitle)}</h2>
+        <p>${escapeHtml(report.intro)}</p>
       </div>
       <div class="report-columns">
         <div class="mini-card">
           <h3>客观日志看见的你</h3>
-          <p>${objective}</p>
+          <p>${escapeHtml(report.objective)}</p>
         </div>
         <div class="mini-card">
           <h3>Tutor 听见的你</h3>
-          <p>${subjective}</p>
+          <p>${escapeHtml(report.subjective)}</p>
         </div>
       </div>
       <div class="mini-card">
         <h3>AI 毕业评语</h3>
-        <p>${buildGraduationNote(top)}</p>
+        <p>${escapeHtml(report.aiReview)}</p>
       </div>
       <div class="modal-actions">
         <button class="primary-btn" value="close">保存这条人生</button>
       </div>
     </form>
   `;
-  reportModal.showModal();
 }
 
 function topStats() {
@@ -861,9 +1058,14 @@ function topStats() {
 
 function buildRouteTitle(top) {
   const tags = state.routeTags.join(" ");
+  const major = state.profile.major || "";
+  const directions = `${state.profile.careers.join(" ")} ${tags} ${state.objectiveLog.join(" ")}`;
   if (/危机边缘/.test(tags) && state.stats.study < 28) return "差点从地图上消失的人";
   if (/恋爱/.test(tags) && state.stats.romance > 24 && state.stats.boundary > 45) return "在心动里保留边界的人";
-  if (/化学|科研/.test(tags) && /产品设计|互联网|AI/.test(tags)) return "实验楼里的产品经理";
+  if (/化学|实验|药学|材料/.test(major) && /科研|化学/.test(tags) && /产品设计|互联网|AI/.test(directions)) return "实验楼里的产品经理";
+  if (/会计|金融|财务|审计|商科|经济/.test(major) && /产品|互联网|AI|腾讯|游戏/.test(directions)) return "财务报表边上的产品探索者";
+  if (/会计|金融|财务|审计|商科|经济/.test(major) && /内容创作|品牌|市场|视频/.test(directions)) return "把商业讲成故事的人";
+  if (/计算机|软件|数据|人工智能/.test(major) && /游戏|AI|腾讯|互联网/.test(directions)) return "在校园地图上造入口的人";
   if (/唱歌/.test(tags) && /金融|互联网/.test(tags)) return "把报表唱成副歌的人";
   if (/游戏|AI/.test(tags)) return "在校园地图上造入口的人";
   if (top.includes("creativity")) return "在岔路口写下新地图的人";
@@ -871,29 +1073,142 @@ function buildRouteTitle(top) {
   return "认真路过每一个可能的人";
 }
 
+function buildReportIntro(top) {
+  const majorPhrase = routePhraseForMajor(state.profile.major);
+  const direction = strongestDirection();
+  const topText = top.map((item) => STAT_LABELS[item]).join("、") || "一些还没命名的能力";
+  return `${state.profile.name} 的四年没有被归类成成功或失败。它更像一条从${majorPhrase}出发，被${direction.label}、${topText}和几次临时机会共同推出来的路线。`;
+}
+
+function routePhraseForMajor(major = "") {
+  if (/会计|金融|财务|审计|商科|经济/.test(major)) return `${major}的商业和风险视角`;
+  if (/化学|实验|药学|材料/.test(major)) return `${major}的实验和研究视角`;
+  if (/计算机|软件|数据|人工智能/.test(major)) return `${major}的技术实现视角`;
+  if (/中文|文学|新闻|传媒|传播/.test(major)) return `${major}的表达和叙事视角`;
+  if (/教育|心理|社会|公共/.test(major)) return `${major}的人和系统视角`;
+  return `${major || "未定专业"}的起点`;
+}
+
+function strongestDirection() {
+  const haystack = `${state.profile.careers.join(" ")} ${state.routeTags.join(" ")} ${state.objectiveLog.join(" ")}`;
+  const candidates = [
+    { label: "产品与互联网", pattern: /产品|互联网|腾讯|用户|运营|AI 产品/ },
+    { label: "AI 与技术实践", pattern: /AI|编程|数据|云|游戏|技术/ },
+    { label: "金融与商业判断", pattern: /金融|会计|财务|审计|投行|券商|商赛|商业|投资/ },
+    { label: "科研与深造", pattern: /科研|论文|实验|读研|研究|化学/ },
+    { label: "内容创作与表达", pattern: /内容|写作|视频|唱歌|摄影|海报|播客|音乐|创作/ },
+    { label: "社交与组织协作", pattern: /社团|社交|活动|分享会|志愿|沟通/ }
+  ];
+  return candidates.find((item) => item.pattern.test(haystack)) || { label: state.profile.careers[0] || "尚未命名的方向" };
+}
+
+function strongestRouteTags() {
+  const counts = {};
+  state.routeTags.forEach((tag) => {
+    counts[tag] = (counts[tag] || 0) + 2;
+  });
+  state.objectiveLog.forEach((entry) => {
+    [...INTERESTS, ...CAREER_DIRECTIONS, "金融", "社交", "学习", "实践", "风险选择", "边界练习"].forEach((tag) => {
+      if (entry.includes(tag)) counts[tag] = (counts[tag] || 0) + 1;
+    });
+  });
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([tag]) => tag);
+}
+
+function extractLogSignals() {
+  const signals = [];
+  state.objectiveLog.slice(-12).forEach((entry) => {
+    const eventMatch = entry.match(/在「([^」]+)」/);
+    const actionMatch = entry.match(/常规行动「([^」]+)」|练习技能「([^」]+)」/);
+    const value = eventMatch?.[1] || actionMatch?.[1] || actionMatch?.[2];
+    if (value && !signals.includes(value)) signals.push(value);
+  });
+  return signals;
+}
+
+async function generateGraduationReport() {
+  const fallback = buildLocalGraduationReport();
+  if (location.protocol === "file:") return fallback;
+  try {
+    const response = await fetch("/api/generate-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        profile: state.profile,
+        stats: state.stats,
+        routeTags: state.routeTags,
+        objectiveLog: state.objectiveLog,
+        tutorJournal: state.tutorJournal
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || "AI report unavailable");
+    return normalizeReport(data, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeReport(data, fallback) {
+  const text = (value, fallbackValue, limit) => String(value || fallbackValue).slice(0, limit);
+  return {
+    routeTitle: text(data.routeTitle, fallback.routeTitle, 28),
+    intro: text(data.intro, fallback.intro, 160),
+    objective: text(data.objective, fallback.objective, 190),
+    subjective: text(data.subjective, fallback.subjective, 190),
+    aiReview: text(data.aiReview, fallback.aiReview, 220)
+  };
+}
+
+function buildLocalGraduationReport() {
+  const top = topStats();
+  return {
+    routeTitle: buildRouteTitle(top),
+    intro: buildReportIntro(top),
+    objective: summarizeObjective(top),
+    subjective: summarizeSubjective(),
+    aiReview: buildGraduationNote(top)
+  };
+}
+
 function summarizeObjective(top) {
-  const label = { study: "学业", practice: "实践", social: "社交", creativity: "创造", wealth: "财富", happiness: "幸福感", romance: "心动", boundary: "边界感" };
-  return `你的高亮属性是 ${top.map((item) => label[item]).join("、")}。客观记录显示，你最常回应的是 ${state.routeTags.slice(0, 4).join("、") || "那些突然出现的小机会"}。`;
+  const topText = top.map((item) => STAT_LABELS[item]).join("、") || "还在生长的能力";
+  const frequent = strongestRouteTags().slice(0, 4).join("、") || "那些突然出现的小机会";
+  const logSignal = extractLogSignals().slice(0, 3).join("、") || "常规行动和临时事件";
+  return `你的高亮属性是 ${topText}。客观记录显示，你反复回应的是 ${frequent}，具体痕迹落在 ${logSignal}。这不是预设结局，而是四年选择堆出来的倾向。`;
 }
 
 function summarizeSubjective() {
   if (!state.tutorJournal.length) return "你很少向 Tutor 解释自己。沉默本身也成为一种线索：有些人是在行动之后，才慢慢知道自己为什么出发。";
   const last = state.tutorJournal[state.tutorJournal.length - 1];
-  return `你最后一次告诉 Tutor：${last.focus}，心情是${last.mood}。你补充说：“${last.note}”`;
+  const recurring = state.tutorJournal.map((item) => item.focus).slice(-3).join("、");
+  return `你最后一次告诉 Tutor：${last.focus}，心情是${last.mood}。你补充说：“${last.note}”。从最近几次复盘看，你主观上反复提到 ${recurring}。`;
 }
 
 function buildGraduationNote(top) {
   const pressure = state.stats.pressure > 62 || state.crisisFlags >= 2 ? "你也付出了不小的压力和风险代价，未来需要学会让机会不只消耗你，也滋养你。" : "你没有把每一次机会都变成硬仗，这让路线保留了呼吸感。";
-  if (buildRouteTitle(top) === "在心动里保留边界的人") {
+  const routeTitle = buildRouteTitle(top);
+  const majorPhrase = routePhraseForMajor(state.profile.major);
+  const direction = strongestDirection();
+  const topTags = strongestRouteTags().slice(0, 3).join("、") || "几个小机会";
+  const subjective = state.tutorJournal.at(-1);
+  const subjectiveLine = subjective ? `你嘴上说的是“${subjective.focus}”，日志里更常出现的是 ${topTags}。` : `你没有给 Tutor 留下太多解释，所以客观日志暂时承担了更多叙事重量。`;
+
+  if (routeTitle === "在心动里保留边界的人") {
     return `你的${state.profile.zodiac}没有替你决定关系走向，它只是给那些对话添了一点风味。真正让关系成立的，是你愿意靠近，也知道什么时候保护自己。${pressure}`;
   }
-  if (buildRouteTitle(top) === "差点从地图上消失的人") {
+  if (routeTitle === "差点从地图上消失的人") {
     return `有些选择不是酷，而是在现实里真的会伤害你。游戏没有急着判你失败，但它提醒你：自由需要边界，热闹也需要安全。${pressure}`;
   }
-  if (buildRouteTitle(top) === "实验楼里的产品经理") {
-    return `你不是放弃了化学，而是把它翻译成别人也能使用的产品语言。${pressure}`;
+  if (/化学|实验|药学|材料/.test(state.profile.major) && routeTitle === "实验楼里的产品经理") {
+    return `你不是放弃了${state.profile.major}，而是把它翻译成别人也能使用的产品语言。${subjectiveLine}${pressure}`;
   }
-  return `你没有证明哪条路唯一正确，只是证明了：当地图开始为你长出新地点，人也会慢慢长出新的解释。${pressure}`;
+  if (/会计|金融|财务|审计|商科|经济/.test(state.profile.major) && /产品|互联网|AI|游戏|实践/.test(`${direction.label} ${topTags}`)) {
+    return `你的路线不是从${state.profile.major}“逃走”，而是把财务、商业和风险判断带进了${direction.label}。${subjectiveLine}${pressure}`;
+  }
+  return `从${majorPhrase}出发，你没有证明哪条路唯一正确，只是让${direction.label}慢慢变成可被解释的选择。${subjectiveLine}${pressure}`;
 }
 
 function applyEffects(effects) {

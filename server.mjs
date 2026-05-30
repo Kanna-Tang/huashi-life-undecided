@@ -149,6 +149,174 @@ async function handleAvatarGeneration(request, response) {
   }
 }
 
+function textSchema(name, properties, required) {
+  return {
+    type: "json_schema",
+    name,
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      properties,
+      required
+    }
+  };
+}
+
+function extractOutputText(data) {
+  if (typeof data.output_text === "string") return data.output_text;
+  return (data.output || [])
+    .flatMap((item) => item.content || [])
+    .map((part) => part.text || "")
+    .join("")
+    .trim();
+}
+
+async function requestOpenAIJson({ prompt, schema }) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    const error = new Error("Set OPENAI_API_KEY before starting server.mjs to enable live AI analysis.");
+    error.status = 503;
+    error.code = "missing_api_key";
+    throw error;
+  }
+
+  const apiResponse = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: process.env.OPENAI_TEXT_MODEL || "gpt-4.1-mini",
+      input: [
+        {
+          role: "system",
+          content: [
+            {
+              type: "input_text",
+              text: "你是《人生未定：华狮大学》的 AI Tutor。你必须根据玩家实际专业、兴趣、职业方向、数值和日志分析，不能套用固定化学/产品路线。语气温柔、具体、有现实感，不把人生简单分成成功或失败。"
+            }
+          ]
+        },
+        {
+          role: "user",
+          content: [{ type: "input_text", text: prompt }]
+        }
+      ],
+      text: { format: schema }
+    })
+  });
+
+  const data = await apiResponse.json().catch(() => ({}));
+  if (!apiResponse.ok) {
+    const error = new Error(data.error?.message || "OpenAI text generation failed.");
+    error.status = apiResponse.status;
+    error.code = "openai_error";
+    throw error;
+  }
+
+  const output = extractOutputText(data);
+  try {
+    return JSON.parse(output);
+  } catch {
+    const error = new Error("OpenAI response was not valid JSON.");
+    error.status = 502;
+    error.code = "bad_ai_json";
+    throw error;
+  }
+}
+
+async function handleSkillAnalysis(request, response) {
+  let payload;
+  try {
+    payload = JSON.parse(await readBody(request));
+  } catch {
+    jsonResponse(response, 400, { error: "bad_request", message: "Invalid JSON payload." });
+    return;
+  }
+
+  try {
+    const result = await requestOpenAIJson({
+      prompt: [
+        "请分析玩家自填技能，并返回 JSON。",
+        "要求：effects 只允许包含 study/practice/social/creativity/wealth/happiness/romance/boundary/pressure，整数范围 -12 到 14。riskLevel 必须是 safe/caution/danger。",
+        "危险或违法/高风险行为要明确提高压力、降低学业或财富，并给出安全边界提醒。",
+        `玩家资料：${JSON.stringify(payload.profile || {})}`,
+        `当前数值：${JSON.stringify(payload.stats || {})}`,
+        `本阶段行动：${JSON.stringify(payload.action || {})}`,
+        `技能：${payload.skill || ""}`,
+        `近期客观日志：${JSON.stringify((payload.objectiveLog || []).slice(-8))}`
+      ].join("\n"),
+      schema: textSchema("skill_analysis", {
+        note: { type: "string" },
+        riskLevel: { type: "string", enum: ["safe", "caution", "danger"] },
+        tags: { type: "array", items: { type: "string" }, maxItems: 4 },
+        effects: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            study: { type: "integer" },
+            practice: { type: "integer" },
+            social: { type: "integer" },
+            creativity: { type: "integer" },
+            wealth: { type: "integer" },
+            happiness: { type: "integer" },
+            romance: { type: "integer" },
+            boundary: { type: "integer" },
+            pressure: { type: "integer" }
+          },
+          required: ["study", "practice", "social", "creativity", "wealth", "happiness", "romance", "boundary", "pressure"]
+        }
+      }, ["note", "riskLevel", "tags", "effects"])
+    });
+    jsonResponse(response, 200, result);
+  } catch (error) {
+    jsonResponse(response, error.status || 500, {
+      error: error.code || "analysis_failed",
+      message: error.message || "AI analysis failed."
+    });
+  }
+}
+
+async function handleReportGeneration(request, response) {
+  let payload;
+  try {
+    payload = JSON.parse(await readBody(request));
+  } catch {
+    jsonResponse(response, 400, { error: "bad_request", message: "Invalid JSON payload." });
+    return;
+  }
+
+  try {
+    const result = await requestOpenAIJson({
+      prompt: [
+        "请根据玩家四年客观日志与主观 Tutor 复盘生成毕业档案 JSON。",
+        "硬性要求：只能提到玩家资料、日志和标签中真实出现过的专业/方向。比如玩家是会计金融，就不要写放弃化学，除非日志或资料真的包含化学。",
+        "不要把结局写成成功/失败二分；要体现客观记录与主观复盘的对比。",
+        `玩家资料：${JSON.stringify(payload.profile || {})}`,
+        `最终数值：${JSON.stringify(payload.stats || {})}`,
+        `路线标签：${JSON.stringify(payload.routeTags || [])}`,
+        `客观日志：${JSON.stringify(payload.objectiveLog || [])}`,
+        `Tutor 复盘：${JSON.stringify(payload.tutorJournal || [])}`
+      ].join("\n"),
+      schema: textSchema("graduation_report", {
+        routeTitle: { type: "string" },
+        intro: { type: "string" },
+        objective: { type: "string" },
+        subjective: { type: "string" },
+        aiReview: { type: "string" }
+      }, ["routeTitle", "intro", "objective", "subjective", "aiReview"])
+    });
+    jsonResponse(response, 200, result);
+  } catch (error) {
+    jsonResponse(response, error.status || 500, {
+      error: error.code || "report_failed",
+      message: error.message || "AI report generation failed."
+    });
+  }
+}
+
 async function serveStatic(request, response) {
   const url = new URL(request.url, `http://${request.headers.host}`);
   const pathname = decodeURIComponent(url.pathname);
@@ -183,6 +351,14 @@ createServer(async (request, response) => {
   }
   if (request.method === "POST" && url.pathname === "/api/generate-avatar") {
     await handleAvatarGeneration(request, response);
+    return;
+  }
+  if (request.method === "POST" && url.pathname === "/api/analyze-skill") {
+    await handleSkillAnalysis(request, response);
+    return;
+  }
+  if (request.method === "POST" && url.pathname === "/api/generate-report") {
+    await handleReportGeneration(request, response);
     return;
   }
   if (request.method === "GET" || request.method === "HEAD") {
